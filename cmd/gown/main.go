@@ -78,7 +78,7 @@ func main() {
 
 	filenames, err := Queue(flag.Args()...)
 	FATAL(err)
-	if *Singlethreaded {
+	if *Sequential {
 		for i, filePath := range filenames {
 			fmt.Printf("(%s) ", util.FormatFraction(i+1, len(flag.Args())))
 			err = DownloadQueueItem(filePath)

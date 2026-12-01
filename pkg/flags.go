@@ -19,7 +19,10 @@ var GenerateLists = flag.BoolP("generate-lists", "g", false,
 
 var Verbose = flag.IntP("verbose", "v", 1, "Set verbosity level. Higher = more messages. 0-3")
 
-var Singlethreaded = flag.BoolP("sequential", "s", false, "If true, downloads are performed sequentially.")
+var Sequential = flag.BoolP("sequential", "s", true,
+		"If set, downloads are performed sequentially.")
+var Concurrent = flag.BoolP("concurrent", "c", false,
+		"If set, downloads are performed concurrently. Overrides --sequential.")
 
 var Retries = flag.IntP("retries", "r", 5, "Number of times to retry gallery download. -1 = infinite.")
 var RetriesStr = strconv.Itoa(*Retries)
@@ -49,6 +52,8 @@ func ParseFlags() {
 		PrintHelp()
 		os.Exit(0)
 	}
+
+	*Sequential = !*Concurrent
 
 	if *Port < 1000 {
 		_, _ = fmt.Fprintln(os.Stderr, "Port must be a four-digit positive integer.")
