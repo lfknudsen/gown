@@ -55,8 +55,8 @@ func ParseFlags() {
 
 	*Sequential = !*Concurrent
 
-	if *Port < 1000 {
-		_, _ = fmt.Fprintln(os.Stderr, "Port must be a four-digit positive integer.")
+	if *Port <= 0 {
+		_, _ = fmt.Fprintln(os.Stderr, "Port must be a positive integer.")
 		PrintHelp()
 		os.Exit(1)
 	}
