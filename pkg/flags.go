@@ -33,7 +33,7 @@ var PrintTitle = flag.BoolP("title", "t", false, "When listing the queue, print 
 
 var Using = flag.StringP("using", "u", "",
 	"Use the download handler specified rather than delegating based on URL.\n"+
-	"Accepted are: 'gallery', 'video', 'mediafire', 'mega', 'instagram', 'file'.\n"+
+	"Accepted are: 'gallery', 'video', 'mediafire', 'mega', 'instagram', 'gdrive', 'file'.\n"+
 	"Falls back to file if argument is unrecognised.")
 
 func PrintHelp() {
