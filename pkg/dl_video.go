@@ -3,6 +3,7 @@ package pkg
 import (
 	"bufio"
 	"bytes"
+	"encoding/csv"
 	"fmt"
 	"os"
 	"os/exec"
@@ -16,18 +17,38 @@ import (
 )
 
 var supportedVideoURLsFile = filepath.Join(DataDir, "yt-dlp_sites.txt")
+var siteSpecificArgsFile = filepath.Join(DataDir, "yt-dlp_args.csv")
 
 const subDirVideos = "yt-dlp"
 
 func DownloadVideo(url string, outputDir string) error {
 	outputDir = filepath.Join(outputDir, subDirVideos)
-	cmd := exec.Command("yt-dlp",
+	args := []string{
 		"--write-subs", "--write-auto-subs", "--sub-langs", "en.*", "--embed-subs",
 		"--embed-thumbnail",
-		"--embed-metadata", "--embed-chapters", "--write-description", "--write-info-json",
+		"--embed-metadata", "--embed-chapters",
+		"--write-description", "--write-info-json",
 		"--windows-filenames",
 		"-P", outputDir,
-		url)
+	}
+
+	file, err := os.Open(siteSpecificArgsFile)
+	if err == nil {
+		reader := csv.NewReader(file)
+		records, err := reader.ReadAll()
+		if err == nil {
+			base := UrlStem(url)
+			for _, r := range records {
+				if r[0] == base {
+					args = append(args, r[1:]...)
+				}
+			}
+		}
+	}
+
+	cmd := exec.Command("yt-dlp")
+	cmd.Args = append(cmd.Args, args...)
+	cmd.Args = append(cmd.Args, url)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	return cmd.Run()
@@ -84,6 +105,9 @@ func MatchesVideo(url string) bool {
 		if scanner.Text() == url {
 			return true
 		}
+	}
+	if scanner.Err() != nil {
+		WARN(scanner.Err().Error())
 	}
 	return false
 }
