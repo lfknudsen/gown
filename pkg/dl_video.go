@@ -29,6 +29,7 @@ func DownloadVideo(url string, outputDir string) error {
 		"--embed-metadata", "--embed-chapters",
 		"--write-description", "--write-info-json",
 		"--windows-filenames",
+		"--remote-components", "ejs:github",
 		"-P", outputDir,
 	}
 
@@ -37,7 +38,7 @@ func DownloadVideo(url string, outputDir string) error {
 		reader := csv.NewReader(file)
 		records, err := reader.ReadAll()
 		if err == nil {
-			base := UrlStem(url)
+			base := strings.ToLower(UrlStem(UrlRoot(url)))
 			for _, r := range records {
 				if r[0] == base {
 					args = append(args, r[1:]...)
@@ -90,17 +91,19 @@ func GenerateVideoList() {
 }
 
 func MatchesVideo(url string) bool {
-	f, err := os.OpenFile(supportedVideoURLsFile, os.O_RDONLY, 0666)
+	f, err := os.Open(supportedVideoURLsFile)
 	if err != nil {
+		fmt.Println("Could not open '" + supportedVideoURLsFile + "'.")
 		GenerateVideoList()
-		f, err = os.OpenFile(supportedVideoURLsFile, os.O_RDONLY, 0666)
+		f, err = os.Open(supportedVideoURLsFile)
 		if err != nil {
+			ERROR("could not create '" + supportedVideoURLsFile + "'.")
 			return false
 		}
 	}
 	defer CloseFile(f)
 	scanner := bufio.NewScanner(f)
-	url = strings.ToLower(UrlStem(url))
+	url = strings.ToLower(UrlStem(UrlRoot(url)))
 	for scanner.Scan() {
 		if scanner.Text() == url {
 			return true
