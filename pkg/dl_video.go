@@ -27,7 +27,7 @@ func DownloadVideo(url string, outputDir string) error {
 		"--write-subs", "--write-auto-subs", "--sub-langs", "en.*", "--embed-subs",
 		"--embed-thumbnail",
 		"--embed-metadata", "--embed-chapters",
-		"--write-description", "--write-info-json",
+		"--write-description",
 		"--windows-filenames",
 		"--remote-components", "ejs:github",
 		"-P", outputDir,
