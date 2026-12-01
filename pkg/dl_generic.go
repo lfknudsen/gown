@@ -20,7 +20,7 @@ var rxUrlFilename *regexp.Regexp = regexp.MustCompile(
 func DownloadFile(url string, outputDir string) error {
 	matches := rxUrlFilename.FindStringSubmatch(url)
 	if len(matches) != 2 {
-		fmt.Printf("File URL does not match regex: %s\n", url)
+		fmt.Printf("Generic file downloader: File URL does not match regex:\n%s\n", url)
 		msg := fmt.Sprintf("Could not parse file URL:\n%s\n", url)
 		return errors.New(msg)
 	}
