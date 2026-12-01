@@ -24,7 +24,9 @@ const subDirVideos = "yt-dlp"
 func DownloadVideo(url string, outputDir string) error {
 	outputDir = filepath.Join(outputDir, subDirVideos)
 	args := []string{
-		"--write-subs", "--write-auto-subs", "--sub-langs", "en.*", "--embed-subs",
+		//"--write-subs", "--write-auto-subs", "--sub-langs", "en.*",
+		//"--sleep-subtitles", "5",
+		//"--embed-subs",
 		"--embed-thumbnail",
 		"--embed-metadata", "--embed-chapters",
 		"--write-description",
