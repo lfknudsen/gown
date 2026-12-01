@@ -59,8 +59,10 @@ func ParseFlags() {
 		os.Exit(1)
 	}
 
-	if *Using != "" && DownloadHandlers[*Using] == 0 {
-		_, _ = fmt.Fprintf(os.Stderr, "Handler '%s' unrecognised.", *Using)
-		os.Exit(1)
+	if *Using != "" {
+		if _, found := DownloadHandlers[*Using]; !found {
+			_, _ = fmt.Fprintf(os.Stderr, "Handler '%s' unrecognised.", *Using)
+			os.Exit(1)
+		}
 	}
 }
