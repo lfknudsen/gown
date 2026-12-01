@@ -1,11 +1,12 @@
 package pkg
 
 import (
+	"errors"
 	"regexp"
 	"strings"
 )
 
-const VERSION = "0.5.0"
+const VERSION = "0.5.1"
 
 var ChStatus = make(chan int, 1)
 
@@ -18,7 +19,8 @@ func FmtUrl(url string) string {
 
 // enums for URL download handlers.
 const (
-	FileDownloader = iota
+	Unknown = iota
+	FileDownloader
 	GalleryDownloader
 	VideoDownloader
 	MediafireDownloader
@@ -27,26 +29,20 @@ const (
 	GoogleDriveDownloader
 )
 
+var DownloadHandlers = map[string]int {
+	"file": FileDownloader,
+	"gallery": GalleryDownloader,
+	"video": VideoDownloader,
+	"mediafire": MediafireDownloader,
+	"instagram": InstagramDownloader,
+	"gdrive": GoogleDriveDownloader,
+}
+
 // handlerStringToEnum translates a user-input string to the "enum" used
 // internally.
 func handlerStringToEnum(handler string) int {
 	handler = strings.ToLower(handler)
-	switch handler {
-	case "gallery":
-		return GalleryDownloader
-	case "video":
-		return VideoDownloader
-	case "mediafire":
-		return MediafireDownloader
-	case "mega":
-		return MegaDownloader
-	case "instagram":
-		return InstagramDownloader
-	case "gdrive":
-		return GoogleDriveDownloader
-	default:
-		return FileDownloader
-	}
+	return DownloadHandlers[handler]
 }
 
 // downloadUsingDownloader circumvents the traditional delegation function
@@ -66,8 +62,10 @@ func downloadUsingDownloader(handler int, url string, chStatus chan int) error {
 		err = DownloadInstagram(url)
 	case GoogleDriveDownloader:
 		err = DownloadGoogle(url, OutputDir)
-	default:
+	case FileDownloader:
 		err = DownloadFile(url, OutputDir)
+	default:
+		err = errors.New("unrecognised handler")
 	}
 	if err == nil {
 		WARN("Finished downloading " + url)

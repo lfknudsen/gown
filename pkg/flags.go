@@ -33,8 +33,7 @@ var PrintTitle = flag.BoolP("title", "t", false, "When listing the queue, print 
 
 var Using = flag.StringP("using", "u", "",
 	"Use the download handler specified rather than delegating based on URL.\n"+
-	"Accepted are: 'gallery', 'video', 'mediafire', 'mega', 'instagram', 'gdrive', 'file'.\n"+
-	"Falls back to file if argument is unrecognised.")
+	"Accepted are: 'gallery', 'video', 'mediafire', 'mega', 'instagram', 'gdrive', 'file'.")
 
 func PrintHelp() {
 	fmt.Printf("Gown v%s\n\nUsage: %s [OPTIONS] <URL(s)...>\n\nOptions:\n", VERSION, os.Args[0])
@@ -57,7 +56,11 @@ func ParseFlags() {
 
 	if *Port <= 0 {
 		_, _ = fmt.Fprintln(os.Stderr, "Port must be a positive integer.")
-		PrintHelp()
+		os.Exit(1)
+	}
+
+	if *Using != "" && DownloadHandlers[*Using] == 0 {
+		_, _ = fmt.Fprintf(os.Stderr, "Handler '%s' unrecognised.", *Using)
 		os.Exit(1)
 	}
 }
