@@ -9,7 +9,7 @@ import (
 )
 
 var Help = flag.BoolP("help", "h", false,
-	"Print this message and exit. (Alias: --help)")
+	"Print this message and exit.")
 
 var Overwrite = flag.BoolP("overwrite", "o", false,
 	"Overwrite existing files rather than choosing a unique name for the new one.")
