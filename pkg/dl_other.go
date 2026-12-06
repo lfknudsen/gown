@@ -25,16 +25,20 @@ type CustomHandler struct {
 }
 
 type Plugins struct {
-	Plugins []CustomHandler `toml:"plugins"`
+	Plugins map[string]CustomHandler `toml:"plugins"`
 }
 
 func newPlugins() Plugins {
 	return Plugins{
-		Plugins: []CustomHandler{
-			{
+		Plugins: map[string]CustomHandler{
+			"instagram": {
 				SupportedUrls: []string{"instagram.com/p/"},
 				Exec:          "instaloader",
 				UrlPrefix:     "-",
+			},
+			"example2": {
+				Regex: []string{"example regex"},
+				Exec:  "example_exe.exe",
 			},
 		},
 	}
@@ -45,7 +49,7 @@ func loadPlugins() (Plugins, error) {
 	content, err := os.ReadFile(PluginFilePath)
 	if err != nil {
 		plugins := newPlugins()
-		buffer, err2 := toml.Marshal(plugins)
+		buffer, err2 := toml.Marshal(plugins.Plugins)
 		if err2 == nil {
 			os.WriteFile(PluginFilePath, buffer, 0644)
 		} else {
@@ -60,17 +64,17 @@ func loadPlugins() (Plugins, error) {
 
 var rxPrefixedUrl = regexp.MustCompile(`(?:https?://)?(?:ww.[.])?(.+)`)
 
-func (pl *Plugins) findHandler(url string) int {
+func (pl *Plugins) findHandler(url string) string {
 	// Remove the leading 'http...' stuff from the URL since this is optional.
 	match := rxPrefixedUrl.FindStringSubmatch(url)
 	if len(match) <= 1 {
-		return -1
+		return ""
 	}
 	withoutPrefix := match[1]
-	for i, plugin := range pl.Plugins {
+	for key, plugin := range pl.Plugins {
 		for _, supportedUrl := range plugin.SupportedUrls {
 			if strings.HasPrefix(withoutPrefix, supportedUrl) {
-				return i
+				return key
 			}
 		}
 		for _, regex := range plugin.Regex {
@@ -78,24 +82,24 @@ func (pl *Plugins) findHandler(url string) int {
 			ERROR(err)
 			if err == nil {
 				if rx.MatchString(withoutPrefix) {
-					return i
+					return key
 				}
 			}
 		}
 	}
-	return -1
+	return ""
 }
 
 func (pl *Plugins) matches(url string) bool {
-	return pl.findHandler(url) >= 0
+	return pl.findHandler(url) != ""
 }
 
 func (pl *Plugins) download(url string) (matches bool, err error) {
-	handlerIndex := pl.findHandler(url)
-	if handlerIndex == -1 {
+	handlerKey := pl.findHandler(url)
+	if handlerKey == "" {
 		return false, nil
 	}
-	handler := pl.Plugins[handlerIndex]
+	handler := pl.Plugins[handlerKey]
 	cmd := exec.Command(handler.Exec)
 	cmd.Args = append(cmd.Args, handler.Arguments...)
 	cmd.Args = append(cmd.Args, handler.UrlPrefix+url)
