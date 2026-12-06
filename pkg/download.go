@@ -67,7 +67,13 @@ func downloadUsingDownloader(handler int, url string, chStatus chan int) error {
 	case FileDownloader:
 		err = DownloadFile(url, OutputDir)
 	case Custom:
-		err = DownloadUserSpecified(url)
+		var found bool
+		found, err = DownloadUserSpecified(url)
+		// Since the user specifically wanted to use the custom handler, we treat the URL not
+		// matching as an error.
+		if !found && err == nil {
+			err = errors.New("no custom handler matched with URL '" + url + "'")
+		}
 	default:
 		err = errors.New("unrecognised handler")
 	}
