@@ -11,7 +11,7 @@ import (
 
 	. "gown/pkg/util"
 
-	"github.com/deckarep/golang-set/v3"
+	mapset "github.com/deckarep/golang-set/v3"
 )
 
 // supportedURLsFile is the path to the file which contains the list of URLs supported by gallery-dl
@@ -43,6 +43,10 @@ func MatchesGallery(url string) bool {
 		if scanner.Text() == url {
 			return true
 		}
+	}
+	err = scanner.Err()
+	if err != nil {
+		WARN(err)
 	}
 	return false
 }
