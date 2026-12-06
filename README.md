@@ -70,12 +70,13 @@ queue [OPTIONS] <URLs...>
 
 gown queue download [<number>]
 queue download [<number>]
-            Downloads the files in the queue. If <number> is included, will download
-            the first <number> of entries in the queue.
+            Downloads the files in the queue. If <number> is included, will
+            download the first <number> of entries in the queue.
 
 gown queue list
 queue list
-            Prints the URLs in the queue to the standard output.
+            Opens an interactive list of the current queue entries, letting you
+            download or delete individual ones.
 
 gown retry
 gown queue retry
