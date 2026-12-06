@@ -41,10 +41,6 @@ func newPlugins() Plugins {
 				Dir:           "instagram",
 				Extractor:     "instagram.com/p/([^/]+)",
 			},
-			"example2": {
-				Regex: []string{"example regex"},
-				Exec:  "example_exe.exe",
-			},
 		},
 	}
 }

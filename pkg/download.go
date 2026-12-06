@@ -99,8 +99,6 @@ func download(url string, chStatus chan int) error {
 			err = DownloadVideo(url, OutputDir)
 		} else if MatchesMegaURL(url) {
 			err = DownloadMega(url)
-		} else if strings.Contains(url, "instagram.com") {
-			err = DownloadInstagram(url)
 		} else if MatchesGoogleDrive(url) {
 			err = DownloadGoogle(url, OutputDir)
 		} else {
