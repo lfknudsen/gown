@@ -89,6 +89,10 @@ queue dedup
 queue uniq
             Removes duplicate entries from the queue.
 
+gown queue count
+queue count
+            Prints the number of entries in the queue.
+
 gown [OPTIONS] interactive, gown [OPTIONS] repl
 gown-srv [OPTIONS]
             Launches an interactive shell which allows you to repeatedly
