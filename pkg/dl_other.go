@@ -73,7 +73,7 @@ func (pl *Plugins) findHandler(url string) string {
 	withoutPrefix := match[1]
 	for key, plugin := range pl.Plugins {
 		for _, supportedUrl := range plugin.SupportedUrls {
-			if strings.HasPrefix(withoutPrefix, supportedUrl) {
+			if supportedUrl != "" && strings.HasPrefix(withoutPrefix, supportedUrl) {
 				return key
 			}
 		}
@@ -81,7 +81,7 @@ func (pl *Plugins) findHandler(url string) string {
 			rx, err := regexp.Compile(regex)
 			ERROR(err)
 			if err == nil {
-				if rx.MatchString(withoutPrefix) {
+				if regex != "" && rx.MatchString(withoutPrefix) {
 					return key
 				}
 			}
