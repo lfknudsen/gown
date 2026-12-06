@@ -11,8 +11,8 @@ which will need to be installed.
 Worker node functionality is a work-in-progress.
 
 #### Related programmes:
-[Tiara](https://gitlab.com/lfknudsen/tiara): Cross-platform frontend\
-[Convoy](https://gitlab.com/lfknudsen/convoy): Message queue
+[Tiara](https://github.com/lfknudsen/tiara): Cross-platform frontend\
+[Convoy](https://github.com/lfknudsen/convoy): Message queue
 
 ## Dependencies
 To build, only `Go` is required to be installed.
@@ -45,7 +45,7 @@ go build -C cmd/worker [-o <output directory or file>]
 ```
 
 A Makefile exists to ease the build process. Some of the recipes (including `all`)
-rely on my "[install](https://gitlab.com/lfknudsen/install)" programme.
+rely on my "[install](https://github.com/lfknudsen/install)" programme.
 
 ```
 make
@@ -58,7 +58,7 @@ The same applies to `queue`, a subset of `gown` which exists for the sake of usa
 
 The server is most easily started with `gown-srv`.\
 `gown-client` is a CLI client which interacts with `gown-srv`.\
-`worker` is a back-end client and server which only interacts with the [Convoy](https://gitlab.com/lfknudsen/convoy) message queue.
+`worker` is a back-end client and server which only interacts with the [Convoy](https://github.com/lfknudsen/convoy) message queue.
 
 ```
 gown [OPTIONS] <URLs...>
