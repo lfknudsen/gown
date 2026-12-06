@@ -54,6 +54,13 @@ func main() {
 		os.Exit(0)
 	}
 
+	if len(flag.Args()) == 1 && flag.Args()[0] == "retry" {
+		successful := Retry()
+		INFO(fmt.Sprintf("Re-added %d URLs to the queue.", successful))
+		DownloadQueue()
+		os.Exit(0)
+	}
+
 	_, err := Queue(flag.Args()...)
 	FATAL(err)
 
