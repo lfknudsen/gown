@@ -297,3 +297,10 @@ func Retry() int {
 	}
 	return successful
 }
+
+// Count returns the number of queue entries.
+func Count() int {
+	entries, err := os.ReadDir(QueueDir)
+	FATAL(err)
+	return len(entries)
+}
