@@ -11,7 +11,8 @@ import (
 
 func MatchesUserSpecified(url string) bool {
 	filePath := filepath.Join(DataDir, "plugins.csv")
-	file, err := os.Open(filePath)
+	_ = os.MkdirAll(DataDir, 0644)
+	file, err := os.OpenFile(filePath, os.O_RDONLY|os.O_CREATE, 0644)
 	if err != nil {
 		return false
 	}
@@ -31,7 +32,8 @@ func MatchesUserSpecified(url string) bool {
 
 func DownloadUserSpecified(url string) error {
 	filePath := filepath.Join(DataDir, "plugins.csv")
-	file, err := os.Open(filePath)
+	_ = os.MkdirAll(DataDir, 0644)
+	file, err := os.OpenFile(filePath, os.O_RDONLY|os.O_CREATE, 0644)
 	if err != nil {
 		return err
 	}
