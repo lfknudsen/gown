@@ -76,6 +76,16 @@ func main() {
 		os.Exit(0)
 	}
 
+	if flag.NArg() == 1 && flag.Args()[0] == "count" {
+		count := Count()
+		if count == 1 {
+			fmt.Println("Queue contains \033[94m1\033[0m entry.")
+		} else {
+			fmt.Printf("Queue contains \033[94m%d\033[0m entries.", count)
+		}
+		os.Exit(0)
+	}
+
 	_, err := Queue(flag.Args()...)
 	FATAL(err)
 
