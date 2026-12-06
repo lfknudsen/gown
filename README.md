@@ -156,10 +156,22 @@ Google Drive
 It is possible to "plug in" a custom command-line download utility for a particular domain.
 These plugins will be checked before any of the built-in supported handlers, so that you have
 the option of overriding them if you wish.\
-To add a plug in, create a file in your `gown/data` directory named `plugins.csv`,
+To add plugins, create a file in your `gown/data` directory named `plugins.toml`,
 or edit if it you already have it.\
-To add a custom download handler to this file, create a new row with the following format:\
-The first column should contain the URL root of the domain (e.g. `https://www.google.com/`'s root would be `google.com`).\
-The second column should contain the name of the programme to execute.\
-The contents of any subsequent columns will be interpreted as arguments to the programme.\
-The URL will be appended as the final argument.
+To add a custom download handler to this file, create a new TOML object with a non-empty name.\
+When searching for a suitable custom downloader, the programme will check if the given URL
+(minus http, www, etc.) starts with any of the strings in `urls`.\
+If not, it will check if any of the regular expressions in `regex` match.\
+If it matches, it will execute the programme in `exec` with the arguments in `arguments`.\
+The final argument to the programme will be the URL. If `prefix` exists, this will be prepended
+to the URL.\
+You can omit any unneccessary fields.
+
+```
+[<Handler name>]
+urls = [<list of supported URL prefixes>]
+regex = [<list of regular expressions>]
+exec = "<executable>"
+arguments = [<list of arguments>]
+prefix = "<text to be prepended to the URL when executing the command>"
+```
