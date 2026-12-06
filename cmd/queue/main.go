@@ -61,6 +61,21 @@ func main() {
 		os.Exit(0)
 	}
 
+	if flag.NArg() == 1 && (flag.Args()[0] == "dedup" || flag.Args()[0] == "uniq") {
+		removed := Dedup()
+		var message string
+		switch removed {
+		case 0:
+			message = "No duplicates found."
+		case 1:
+			message = "Removed 1 duplicate from the queue."
+		default:
+			message = fmt.Sprintf("Removed %d duplicates from the queue.", removed)
+		}
+		INFO(message)
+		os.Exit(0)
+	}
+
 	_, err := Queue(flag.Args()...)
 	FATAL(err)
 
