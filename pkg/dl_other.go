@@ -10,7 +10,7 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-const PluginFilename = "plugins.csv"
+const PluginFilename = "plugins.toml"
 
 var PluginFilePath = filepath.Join(DataDir, PluginFilename)
 
