@@ -78,6 +78,7 @@ queue list
             Prints the URLs in the queue to the standard output.
 
 gown retry
+queue retry
             Adds any previously-failed downloads to the queue,
             then downloads the files in the queue.
 
