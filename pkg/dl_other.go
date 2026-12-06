@@ -1,6 +1,7 @@
 package pkg
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -65,17 +66,20 @@ func loadPlugins() (Plugins, error) {
 
 var rxPrefixedUrl = regexp.MustCompile(`(?:https?://)?(?:ww.[.])?(.+)`)
 
-func (pl *Plugins) findHandler(url string) string {
+// findHandler looks for a handler which supports the given URL, returning the Plugins.Plugins map key.
+//
+// If no fitting handler was found, returns the empty string.
+func (pl *Plugins) findHandler(url string) (handlerKey string) {
 	// Remove the leading 'http...' stuff from the URL since this is optional.
 	match := rxPrefixedUrl.FindStringSubmatch(url)
 	if len(match) <= 1 {
 		return ""
 	}
 	withoutPrefix := match[1]
-	for key, plugin := range pl.Plugins {
+	for handlerKey, plugin := range pl.Plugins {
 		for _, supportedUrl := range plugin.SupportedUrls {
 			if supportedUrl != "" && strings.HasPrefix(withoutPrefix, supportedUrl) {
-				return key
+				return handlerKey
 			}
 		}
 		for _, regex := range plugin.Regex {
@@ -83,7 +87,7 @@ func (pl *Plugins) findHandler(url string) string {
 			ERROR(err)
 			if err == nil {
 				if regex != "" && rx.MatchString(withoutPrefix) {
-					return key
+					return handlerKey
 				}
 			}
 		}
@@ -95,12 +99,15 @@ func (pl *Plugins) matches(url string) bool {
 	return pl.findHandler(url) != ""
 }
 
-func (pl *Plugins) download(url string) (matches bool, err error) {
-	handlerKey := pl.findHandler(url)
+// downloadWith attempts to download the given url using the given handler.
+func (pl *Plugins) downloadWith(url string, handlerKey string) error {
 	if handlerKey == "" {
-		return false, nil
+		return errors.New("custom download handler key cannot be empty")
 	}
-	handler := pl.Plugins[handlerKey]
+	handler, found := pl.Plugins[handlerKey]
+	if !found {
+		return fmt.Errorf("no such handler as '%s'", handlerKey)
+	}
 	cmd := exec.Command(handler.Exec)
 	dir := filepath.Join(OutputDir, handler.Dir)
 	_ = os.MkdirAll(dir, 0644)
@@ -109,16 +116,35 @@ func (pl *Plugins) download(url string) (matches bool, err error) {
 	if handler.Extractor != "" {
 		rx, err := regexp.Compile(handler.Extractor)
 		if err != nil {
-			return true, err
+			return err
 		}
 		match := rx.FindStringSubmatch(url)
 		if len(match) < 2 {
-			return true,
-				fmt.Errorf("The extractor regexp '%s' could not find a submatch when applied to '%s'.",
-					handler.Extractor, url)
+			return fmt.Errorf("The extractor regexp '%s' could not find a submatch when applied to '%s'.",
+				handler.Extractor, url)
 		}
 		url = match[1]
 	}
 	cmd.Args = append(cmd.Args, handler.UrlPrefix+url)
-	return true, cmd.Run()
+	return cmd.Run()
+}
+
+/*
+download attemps to download the given url using a custom plugin download handler.
+This function combines both the matching and downloading functionality that is otherwise done in
+separate steps in the built-in downloaders. This is for the sake of performance.
+
+If a handler accepting the url was found, `matches` will return true.
+If an error occurred, `err` will return true.
+
+Thus, if the download successfully finished, this function returns (true, nil).
+
+If you wish to separate them, use findHandler and downloadWith.
+*/
+func (pl *Plugins) download(url string) (matches bool, err error) {
+	handlerKey := pl.findHandler(url)
+	if handlerKey == "" {
+		return false, nil
+	}
+	return true, pl.downloadWith(url, handlerKey)
 }
