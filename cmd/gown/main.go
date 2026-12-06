@@ -49,6 +49,13 @@ func main() {
 			DownloadFirstN(num)
 		} else if flag.NArg() == 2 && flag.Args()[1] == "list" {
 			ListPrompt()
+		} else if flag.NArg() == 2 && flag.Args()[1] == "count" {
+			count := Count()
+			if count == 1 {
+				fmt.Println("Queue contains \033[94m1\033[0m entry.")
+			} else {
+				fmt.Printf("Queue contains \033[94m%d\033[0m entries.", count)
+			}
 		} else if flag.NArg() == 2 && (flag.Args()[1] == "dedup" || flag.Args()[1] == "uniq") {
 			removed := Dedup()
 			var message string
