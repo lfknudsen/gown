@@ -28,15 +28,15 @@ func main() {
 		}
 	}
 
-	if len(flag.Args()) == 0 {
+	if flag.NArg() == 0 {
 		PrintHelp()
 		os.Exit(0)
 	}
 
 	if flag.Args()[0] == "queue" {
-		if len(flag.Args()) == 2 && flag.Args()[1] == "download" {
+		if flag.NArg() == 2 && flag.Args()[1] == "download" {
 			DownloadQueue()
-		} else if len(flag.Args()) == 3 && flag.Args()[1] == "download" {
+		} else if flag.NArg() == 3 && flag.Args()[1] == "download" {
 			num, err := strconv.ParseUint(flag.Args()[2], 10, 64)
 			if err != nil {
 				if *Verbose >= 1 {
@@ -47,7 +47,7 @@ func main() {
 				os.Exit(1)
 			}
 			DownloadFirstN(num)
-		} else if len(flag.Args()) == 2 && flag.Args()[1] == "list" {
+		} else if flag.NArg() == 2 && flag.Args()[1] == "list" {
 			ListPrompt()
 		} else {
 			_, err := Queue(flag.Args()[1:]...)
@@ -56,20 +56,18 @@ func main() {
 		os.Exit(0)
 	}
 
-	if len(flag.Args()) >= 1 && (flag.Args()[0] == "interactive" || flag.Args()[0] == "repl") {
+	if flag.NArg() >= 1 && (flag.Args()[0] == "interactive" || flag.Args()[0] == "repl") {
 		Interactive()
 		os.Exit(0)
 	}
 
-	if len(flag.Args()) >= 1 && flag.Args()[0] == "server" {
+	if flag.NArg() >= 1 && flag.Args()[0] == "server" {
 		wait := web.StartServer(*Port)
-		select {
-		case <-wait:
-			os.Exit(0)
-		}
+		<-wait
+		os.Exit(0)
 	}
 
-	if len(flag.Args()) >= 1 && flag.Args()[0] == "client" {
+	if flag.NArg() >= 1 && flag.Args()[0] == "client" {
 		client := web.NewGownClient(*Port)
 		for _, domain := range flag.Args()[1:] {
 			client.RequestDownload(domain)
