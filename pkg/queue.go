@@ -304,3 +304,26 @@ func Count() int {
 	FATAL(err)
 	return len(entries)
 }
+
+// FailedCount returns the number of failed downloads.
+func FailedCount() int {
+	entries, err := os.ReadDir(FailedDir)
+	FATAL(err)
+	return len(entries)
+}
+
+func UniqueFailedCount() int {
+	entries, err := os.ReadDir(FailedDir)
+	FATAL(err)
+	failed := make([]string, len(entries))
+	for i := range entries {
+		content, err := os.ReadFile(filepath.Join(FailedDir, entries[i].Name()))
+		WARN(err)
+		if err == nil {
+			failed[i] = string(content)
+		}
+	}
+	slices.Sort(failed)
+	failed = slices.Compact(failed)
+	return len(failed)
+}
