@@ -16,6 +16,7 @@ import (
 	"github.com/manifoldco/promptui"
 )
 
+/* Queue adds the given new URL(s) to the queue. */
 func Queue(url ...string) ([]string, error) {
 	filenames := make([]string, 0, len(url))
 	for _, url := range url {
@@ -43,6 +44,7 @@ func compileFilename(url string) string {
 	return filename + ".txt"
 }
 
+/* GetFirst returns the URL of the first entry in the queue. */
 func GetFirst() (string, error) {
 	entries, err := os.ReadDir(QueueDir)
 	if err != nil {
@@ -63,6 +65,7 @@ func getQueueItem(filename string) (string, error) {
 	return string(data), err
 }
 
+/* DownloadQueue downloads each entry in the queue. */
 func DownloadQueue() {
 	entries, err := os.ReadDir(QueueDir)
 	FATAL(err)
@@ -87,6 +90,11 @@ func DownloadQueue() {
 	}
 }
 
+/*
+DownloadQueueItem downloads the queue entry with the given filename.
+If successful, the queue entry will be removed from the queue.
+Otherwise, it will be moved to the list of failed downloads.
+*/
 func DownloadQueueItem(filePath string) error {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
@@ -104,6 +112,7 @@ func DownloadQueueItem(filePath string) error {
 	return err
 }
 
+/* DownloadFirstN downloads the first n queue entries. */
 func DownloadFirstN(n uint64) {
 	entries, err := os.ReadDir(QueueDir)
 	FATAL(err)
@@ -141,6 +150,9 @@ func DownloadFirstN(n uint64) {
 	}
 }
 
+/*
+ListQueue prints each URL in the queue to standard output.
+*/
 func ListQueue() {
 	entries, err := os.ReadDir(QueueDir)
 	FATAL(err)
@@ -159,9 +171,12 @@ func ListQueue() {
 	}
 }
 
-// ListPrompt opens an interactive list of the queue. The user
-// can download or delete individual entries.
-// Each entry will be shown as "<URL>   <Page title>"
+/*
+ListPrompt opens an interactive list of the queue. The user can download or
+delete individual entries.
+
+Each entry will be shown as "<URL>   <Page title>"
+*/
 func ListPrompt() {
 	var err error
 	entries, err := os.ReadDir(QueueDir)
@@ -257,7 +272,11 @@ func ListPrompt() {
 	}
 }
 
-/* Retry re-adds all previously-failed downloads to the queue. */
+/*
+Retry re-adds all previously-failed downloads to the queue.
+
+Returns the number of URLs successfully re-added.
+*/
 func Retry() int {
 	files, err := os.ReadDir(FailedDir)
 	FATAL(err)
