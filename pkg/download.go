@@ -27,6 +27,7 @@ const (
 	MegaDownloader
 	InstagramDownloader
 	GoogleDriveDownloader
+	Custom
 )
 
 var DownloadHandlers = map[string]int{
@@ -36,6 +37,7 @@ var DownloadHandlers = map[string]int{
 	"mediafire": MediafireDownloader,
 	"instagram": InstagramDownloader,
 	"gdrive":    GoogleDriveDownloader,
+	"custom":    Custom,
 }
 
 // handlerStringToEnum translates a user-input string to the "enum" used
@@ -64,6 +66,8 @@ func downloadUsingDownloader(handler int, url string, chStatus chan int) error {
 		err = DownloadGoogle(url, OutputDir)
 	case FileDownloader:
 		err = DownloadFile(url, OutputDir)
+	case Custom:
+		err = DownloadUserSpecified(url)
 	default:
 		err = errors.New("unrecognised handler")
 	}
