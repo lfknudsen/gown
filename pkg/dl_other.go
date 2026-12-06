@@ -32,6 +32,12 @@ func loadPlugins() (Plugins, error) {
 	_ = os.MkdirAll(DataDir, 0644)
 	content, err := os.ReadFile(PluginFilePath)
 	if err != nil {
+		buffer, err2 := toml.Marshal(Plugins{})
+		if err2 == nil {
+			os.WriteFile(PluginFilePath, buffer, 0644)
+		} else {
+			ERROR(err2)
+		}
 		return Plugins{}, err
 	}
 	handlers := Plugins{}
