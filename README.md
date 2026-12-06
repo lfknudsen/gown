@@ -82,6 +82,10 @@ queue retry
             Adds any previously-failed downloads to the queue,
             then downloads the files in the queue.
 
+queue dedup
+queue uniq
+            Removes duplicate entries from the queue.
+
 gown [OPTIONS] interactive, gown [OPTIONS] repl
 gown-srv [OPTIONS]
             Launches an interactive shell which allows you to repeatedly
