@@ -49,6 +49,18 @@ func main() {
 			DownloadFirstN(num)
 		} else if flag.NArg() == 2 && flag.Args()[1] == "list" {
 			ListPrompt()
+		} else if flag.NArg() == 2 && (flag.Args()[1] == "dedup" || flag.Args()[1] == "uniq") {
+			removed := Dedup()
+			var message string
+			switch removed {
+			case 0:
+				message = "No duplicates found."
+			case 1:
+				message = "Removed 1 duplicate from the queue."
+			default:
+				message = fmt.Sprintf("Removed %d duplicates from the queue.", removed)
+			}
+			INFO(message)
 		} else {
 			_, err := Queue(flag.Args()[1:]...)
 			FATAL(err)
