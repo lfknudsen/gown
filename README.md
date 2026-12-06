@@ -153,9 +153,11 @@ Google Drive
 
 It is possible to "plug in" a custom command-line download utility for a particular domain.
 These plugins will be checked before any of the built-in supported handlers, so that you have
-the option of overriding them if you wish.\
+the option of overriding them if you wish.
+
 To add plugins, create a file in your `gown/data` directory named `plugins.toml`,
-or edit if it you already have it.\
+or edit it if you already have it.
+
 To add a custom download handler to this file, create a new TOML object with a non-empty name.\
 When searching for a suitable custom downloader, the programme will check if the given URL
 (minus http, www, etc.) starts with any of the strings in `urls`.\
