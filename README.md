@@ -150,3 +150,14 @@ YouTube, and anything else supported by `yt-dlp`\
 Mega.nz\
 Instagram.com (individual posts)\
 Google Drive
+
+#### Custom downloader
+
+To "plug in" a custom command-line download utility for a particular domain,
+create a file in your `gown/data` directory named `plugins.csv`,
+or edit if it you already have it.\
+To add a custom download handler to this file, create a new row with the following format:\
+The first column should contain the URL root of the domain (e.g. `https://www.google.com/`'s root would be `google.com`).\
+The second column should contain the name of the programme to execute.\
+The contents of any subsequent columns will be interpreted as arguments to the programme.\
+The URL will be appended as the final argument.
