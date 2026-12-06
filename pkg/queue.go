@@ -255,5 +255,21 @@ func ListPrompt() {
 			break
 		}
 	}
+}
 
+/* Retry re-adds all previously-failed downloads to the queue. */
+func Retry() int {
+	files, err := os.ReadDir(FailedDir)
+	FATAL(err)
+	successful := 0
+	for _, entry := range files {
+		from := filepath.Join(FailedDir, entry.Name())
+		to := filepath.Join(QueueDir, entry.Name())
+		err = os.Rename(from, to)
+		WARN(err)
+		if err == nil {
+			successful++
+		}
+	}
+	return successful
 }

@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"strconv"
 	"sync"
 
@@ -77,18 +76,7 @@ func main() {
 	}
 
 	if flag.NArg() >= 1 && flag.Args()[0] == "retry" {
-		files, err := os.ReadDir(FailedDir)
-		FATAL(err)
-		successful := 0
-		for _, entry := range files {
-			from := filepath.Join(FailedDir, entry.Name())
-			to := filepath.Join(QueueDir, entry.Name())
-			err = os.Rename(from, to)
-			WARN(err)
-			if err == nil {
-				successful++
-			}
-		}
+		successful := Retry()
 		INFO(fmt.Sprintf("Re-added %d URLs to the queue.", successful))
 		DownloadQueue()
 		os.Exit(0)
