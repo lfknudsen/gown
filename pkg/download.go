@@ -29,13 +29,13 @@ const (
 	GoogleDriveDownloader
 )
 
-var DownloadHandlers = map[string]int {
-	"file": FileDownloader,
-	"gallery": GalleryDownloader,
-	"video": VideoDownloader,
+var DownloadHandlers = map[string]int{
+	"file":      FileDownloader,
+	"gallery":   GalleryDownloader,
+	"video":     VideoDownloader,
 	"mediafire": MediafireDownloader,
 	"instagram": InstagramDownloader,
-	"gdrive": GoogleDriveDownloader,
+	"gdrive":    GoogleDriveDownloader,
 }
 
 // handlerStringToEnum translates a user-input string to the "enum" used
@@ -96,6 +96,8 @@ func download(url string, chStatus chan int) error {
 		err = DownloadInstagram(url)
 	} else if MatchesGoogleDrive(url) {
 		err = DownloadGoogle(url, OutputDir)
+	} else if MatchesUserSpecified(url) {
+		err = DownloadUserSpecified(url)
 	} else {
 		// Fallback
 		err = DownloadFile(url, OutputDir)
