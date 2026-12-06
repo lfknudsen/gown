@@ -78,7 +78,9 @@ func main() {
 
 	if flag.NArg() == 1 && flag.Args()[0] == "count" {
 		count := Count()
-		if count == 1 {
+		if *Verbose == 0 {
+			fmt.Println(count)
+		} else if count == 1 {
 			fmt.Println("Queue contains \033[94m1\033[0m entry.")
 		} else {
 			fmt.Printf("Queue contains \033[94m%d\033[0m entries.", count)
