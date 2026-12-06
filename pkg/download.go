@@ -25,7 +25,6 @@ const (
 	VideoDownloader
 	MediafireDownloader
 	MegaDownloader
-	InstagramDownloader
 	GoogleDriveDownloader
 	Custom
 )
@@ -35,7 +34,6 @@ var DownloadHandlers = map[string]int{
 	"gallery":   GalleryDownloader,
 	"video":     VideoDownloader,
 	"mediafire": MediafireDownloader,
-	"instagram": InstagramDownloader,
 	"gdrive":    GoogleDriveDownloader,
 	"custom":    Custom,
 }
@@ -60,15 +58,13 @@ func downloadUsingDownloader(handler int, url string, chStatus chan int) error {
 		err = DownloadMediafire(url, OutputDir, chStatus)
 	case MegaDownloader:
 		err = DownloadMega(url)
-	case InstagramDownloader:
-		err = DownloadInstagram(url)
 	case GoogleDriveDownloader:
 		err = DownloadGoogle(url, OutputDir)
 	case FileDownloader:
 		err = DownloadFile(url, OutputDir)
 	case Custom:
 		var found bool
-		found, err = DownloadUserSpecified(url)
+		found, err = PluginDownloader.download(url)
 		// Since the user specifically wanted to use the custom handler, we treat the URL not
 		// matching as an error.
 		if !found && err == nil {
@@ -87,9 +83,7 @@ func downloadUsingDownloader(handler int, url string, chStatus chan int) error {
 // The status channel is currently unused; nil is acceptable.
 func download(url string, chStatus chan int) error {
 	WARN("Downloading " + url)
-	var err error = nil
-
-	found, err := DownloadUserSpecified(url)
+	found, err := PluginDownloader.download(url)
 	if !found {
 		if strings.Contains(url, "mediafire.com") {
 			err = DownloadMediafire(url, OutputDir, chStatus)

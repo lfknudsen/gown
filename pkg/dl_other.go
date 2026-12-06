@@ -1,43 +1,84 @@
 package pkg
 
 import (
-	"encoding/csv"
-	. "gown/pkg/util"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strings"
+
+	"github.com/BurntSushi/toml"
 )
 
 const PluginFilename = "plugins.csv"
 
 var PluginFilePath = filepath.Join(DataDir, PluginFilename)
 
-// DownloadUserSpecified searches the plugins file for a matching domain, and, if it finds
-// it, downloads it using the programme found.
-//
-// The left return value indicates if a handler in the plugins file had the given URL's root.
-// The right returrn value holds any error encountered.
-func DownloadUserSpecified(url string) (matches bool, err error) {
+var PluginDownloader, _ = loadPlugins()
+
+type CustomHandler struct {
+	SupportedUrls []string `toml:"urls"`
+	Regex         []string `toml:"regex"`
+	Exec          string   `toml:"exec"`
+	Arguments     []string `toml:"arguments"`
+	UrlPrefix     string   `toml:"url_prefix"`
+}
+
+type Plugins struct {
+	Plugins []CustomHandler `toml:"plugins"`
+}
+
+func loadPlugins() (Plugins, error) {
 	_ = os.MkdirAll(DataDir, 0644)
-	file, err := os.OpenFile(PluginFilePath, os.O_RDONLY|os.O_CREATE, 0644)
+	content, err := os.ReadFile(PluginFilePath)
 	if err != nil {
-		return false, err
+		return Plugins{}, err
 	}
-	reader := csv.NewReader(file)
-	records, err := reader.ReadAll()
-	if err != nil {
-		return false, err
+	handlers := Plugins{}
+	err = toml.Unmarshal(content, &handlers)
+	return handlers, err
+}
+
+var rxPrefixedUrl = regexp.MustCompile(`(?:https?://)?(?:ww.[.])?(.+)`)
+
+func (pl *Plugins) findHandler(url string) int {
+	// Remove the leading 'http...' stuff from the URL since this is optional.
+	match := rxPrefixedUrl.FindStringSubmatch(url)
+	if len(match) <= 1 {
+		return -1
 	}
-	root := UrlRoot(url)
-	for i := range records {
-		if records[i][0] == root {
-			cmd := exec.Command(records[i][1])
-			if len(records[i]) > 2 {
-				cmd.Args = append(cmd.Args, records[i][2:]...)
+	withoutPrefix := match[1]
+	for i, plugin := range pl.Plugins {
+		for _, supportedUrl := range plugin.SupportedUrls {
+			if strings.HasPrefix(withoutPrefix, supportedUrl) {
+				return i
 			}
-			cmd.Args = append(cmd.Args, url)
-			return true, cmd.Run()
+		}
+		for _, regex := range plugin.Regex {
+			rx, err := regexp.Compile(regex)
+			ERROR(err)
+			if err == nil {
+				if rx.MatchString(withoutPrefix) {
+					return i
+				}
+			}
 		}
 	}
-	return false, nil
+	return -1
+}
+
+func (pl *Plugins) matches(url string) bool {
+	return pl.findHandler(url) >= 0
+}
+
+func (pl *Plugins) download(url string) (matches bool, err error) {
+	handlerIndex := pl.findHandler(url)
+	if handlerIndex == -1 {
+		return false, nil
+	}
+	handler := pl.Plugins[handlerIndex]
+	cmd := exec.Command(handler.Exec)
+	cmd.Args = append(cmd.Args, handler.Arguments...)
+	cmd.Args = append(cmd.Args, handler.UrlPrefix+url)
+	return true, cmd.Run()
 }
