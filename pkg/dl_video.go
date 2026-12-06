@@ -36,15 +36,15 @@ func DownloadVideo(url string, outputDir string) error {
 	}
 
 	file, err := os.Open(siteSpecificArgsFile)
+	DEBUG(err)
 	if err == nil {
 		reader := csv.NewReader(file)
 		records, err := reader.ReadAll()
-		if err == nil {
-			base := strings.ToLower(UrlStem(UrlRoot(url)))
-			for _, r := range records {
-				if r[0] == base {
-					args = append(args, r[1:]...)
-				}
+		FATAL(err)
+		base := strings.ToLower(UrlStem(UrlRoot(url)))
+		for _, r := range records {
+			if r[0] == base {
+				args = append(args, r[1:]...)
 			}
 		}
 	}
