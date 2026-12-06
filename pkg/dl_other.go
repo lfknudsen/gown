@@ -22,6 +22,7 @@ type CustomHandler struct {
 	Exec          string   `toml:"exec"`
 	Arguments     []string `toml:"arguments"`
 	UrlPrefix     string   `toml:"url_prefix"`
+	Dir           string   `toml:"dir"`
 }
 
 type Plugins struct {
@@ -35,6 +36,7 @@ func newPlugins() Plugins {
 				SupportedUrls: []string{"instagram.com/p/"},
 				Exec:          "instaloader",
 				UrlPrefix:     "-",
+				Dir:           "instagram",
 			},
 			"example2": {
 				Regex: []string{"example regex"},
@@ -101,6 +103,9 @@ func (pl *Plugins) download(url string) (matches bool, err error) {
 	}
 	handler := pl.Plugins[handlerKey]
 	cmd := exec.Command(handler.Exec)
+	dir := filepath.Join(OutputDir, handler.Dir)
+	_ = os.MkdirAll(dir, 0644)
+	cmd.Dir = dir
 	cmd.Args = append(cmd.Args, handler.Arguments...)
 	cmd.Args = append(cmd.Args, handler.UrlPrefix+url)
 	return true, cmd.Run()

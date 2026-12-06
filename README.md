@@ -174,4 +174,5 @@ regex = [<list of regular expressions>]
 exec = "<executable>"
 arguments = [<list of arguments>]
 prefix = "<text to be prepended to the URL when executing the command>"
+dir = "<Name of the directory to execute the command in. Will be created if it doesn't exist.>"
 ```
