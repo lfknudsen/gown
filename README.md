@@ -77,6 +77,10 @@ gown queue list
 queue list
             Prints the URLs in the queue to the standard output.
 
+gown retry
+            Adds any previously-failed downloads to the queue,
+            then downloads the files in the queue.
+
 gown [OPTIONS] interactive, gown [OPTIONS] repl
 gown-srv [OPTIONS]
             Launches an interactive shell which allows you to repeatedly
