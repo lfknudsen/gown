@@ -299,7 +299,7 @@ func Retry() int {
 }
 
 // Dedup removes duplicate URLs from the queue.
-func Dedup() {
+func Dedup() (removed int) {
 	type Entry struct {
 		URL      string
 		filename string
@@ -308,6 +308,7 @@ func Dedup() {
 	entries, err := os.ReadDir(FailedDir)
 	FATAL(err)
 	URLs := make([]Entry, 0, len(entries))
+	removed = 0
 	for i := range entries {
 		filename := filepath.Join(FailedDir, entries[i].Name())
 		content, err := os.ReadFile(filename)
@@ -317,12 +318,16 @@ func Dedup() {
 			URL := string(content)
 			found := slices.ContainsFunc(URLs, func(e Entry) bool { return e.URL == URL })
 			if found {
-				_ = trash.Throw(filename)
+				err = trash.Throw(filename)
+				if err != nil {
+					removed++
+				}
 			} else {
 				URLs = append(URLs, Entry{URL: URL, filename: filename})
 			}
 		}
 	}
+	return removed
 }
 
 // Count returns the number of queue entries.
