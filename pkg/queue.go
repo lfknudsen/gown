@@ -36,6 +36,11 @@ func Queue(url ...string) ([]string, error) {
 	return filenames, nil
 }
 
+/*
+compileFilename assembles a suitable filename for the given URL.
+
+The output will have the form "<timestamp>-<hash of URL>.txt"
+*/
 func compileFilename(url string) string {
 	hasher := md5.New()
 	hasher.Write([]byte(url))
