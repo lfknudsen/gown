@@ -20,22 +20,22 @@ func main() {
 		GenerateGalleryList()
 		GenerateVideoList()
 		WARN("Finished generating lists of supported domains.")
-		if len(flag.Args()) == 0 {
+		if flag.NArg() == 0 {
 			os.Exit(0)
 		}
 	}
 
-	if len(flag.Args()) == 0 {
+	if flag.NArg() == 0 {
 		PrintHelp()
 		os.Exit(0)
 	}
 
-	if len(flag.Args()) == 1 && flag.Args()[0] == "download" {
+	if flag.NArg() == 1 && flag.Args()[0] == "download" {
 		DownloadQueue()
 		os.Exit(0)
 	}
 
-	if len(flag.Args()) == 2 && flag.Args()[0] == "download" {
+	if flag.NArg() == 2 && flag.Args()[0] == "download" {
 		num, err := strconv.ParseUint(flag.Args()[1], 10, 64)
 		if err != nil {
 			if *Verbose >= 1 {
@@ -49,12 +49,12 @@ func main() {
 		os.Exit(0)
 	}
 
-	if len(flag.Args()) == 1 && flag.Args()[0] == "list" {
+	if flag.NArg() == 1 && flag.Args()[0] == "list" {
 		ListPrompt()
 		os.Exit(0)
 	}
 
-	if len(flag.Args()) == 1 && flag.Args()[0] == "retry" {
+	if flag.NArg() == 1 && flag.Args()[0] == "retry" {
 		successful := Retry()
 		INFO(fmt.Sprintf("Re-added %d URLs to the queue.", successful))
 		DownloadQueue()
