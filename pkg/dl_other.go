@@ -10,6 +10,9 @@ import (
 
 // DownloadUserSpecified searches the plugins file for a matching domain, and, if it finds
 // it, downloads it using the programme found.
+//
+// The left return value indicates if a handler in the plugins file had the given URL's root.
+// The right returrn value holds any error encountered.
 func DownloadUserSpecified(url string) (matches bool, err error) {
 	filePath := filepath.Join(DataDir, "plugins.csv")
 	_ = os.MkdirAll(DataDir, 0644)
