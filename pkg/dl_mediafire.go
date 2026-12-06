@@ -67,7 +67,7 @@ func DownloadMediafire(url string, outputDir string, chStatus chan int) error {
 	}
 	htmlStr := string(html)
 	match := rxLink.FindStringSubmatch(htmlStr)
-	if match == nil || len(match) < 2 {
+	if len(match) < 2 {
 		msg := fmt.Sprintf("Could not find regexp in HTML file %s", tempFile)
 		return errors.New(msg)
 	}
