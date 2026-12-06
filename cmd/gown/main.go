@@ -73,6 +73,7 @@ func main() {
 		for _, domain := range flag.Args()[1:] {
 			client.RequestDownload(domain)
 		}
+		os.Exit(0)
 	}
 
 	if flag.NArg() >= 1 && flag.Args()[0] == "retry" {
