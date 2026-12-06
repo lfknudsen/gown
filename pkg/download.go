@@ -82,29 +82,31 @@ func downloadUsingDownloader(handler int, url string, chStatus chan int) error {
 func download(url string, chStatus chan int) error {
 	WARN("Downloading " + url)
 	var err error = nil
-	if strings.Contains(url, "mediafire.com") {
-		err = DownloadMediafire(url, OutputDir, chStatus)
-	} else if rxGit.MatchString(url) {
-		err = DownloadGit(url)
-	} else if MatchesGallery(url) {
-		err = DownloadGallery(url, OutputDir)
-		// Some domains are matched by both because they can contain either images or videos.
-		if err != nil && MatchesVideo(url) {
+
+	found, err := DownloadUserSpecified(url)
+	if !found {
+		if strings.Contains(url, "mediafire.com") {
+			err = DownloadMediafire(url, OutputDir, chStatus)
+		} else if rxGit.MatchString(url) {
+			err = DownloadGit(url)
+		} else if MatchesGallery(url) {
+			err = DownloadGallery(url, OutputDir)
+			// Some domains are matched by both because they can contain either images or videos.
+			if err != nil && MatchesVideo(url) {
+				err = DownloadVideo(url, OutputDir)
+			}
+		} else if MatchesVideo(url) {
 			err = DownloadVideo(url, OutputDir)
+		} else if MatchesMegaURL(url) {
+			err = DownloadMega(url)
+		} else if strings.Contains(url, "instagram.com") {
+			err = DownloadInstagram(url)
+		} else if MatchesGoogleDrive(url) {
+			err = DownloadGoogle(url, OutputDir)
+		} else {
+			// Fallback
+			err = DownloadFile(url, OutputDir)
 		}
-	} else if MatchesVideo(url) {
-		err = DownloadVideo(url, OutputDir)
-	} else if MatchesMegaURL(url) {
-		err = DownloadMega(url)
-	} else if strings.Contains(url, "instagram.com") {
-		err = DownloadInstagram(url)
-	} else if MatchesGoogleDrive(url) {
-		err = DownloadGoogle(url, OutputDir)
-	} else if MatchesUserSpecified(url) {
-		err = DownloadUserSpecified(url)
-	} else {
-		// Fallback
-		err = DownloadFile(url, OutputDir)
 	}
 	if err == nil {
 		WARN("Finished downloading " + url)

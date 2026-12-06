@@ -153,8 +153,10 @@ Google Drive
 
 #### Custom downloader
 
-To "plug in" a custom command-line download utility for a particular domain,
-create a file in your `gown/data` directory named `plugins.csv`,
+It is possible to "plug in" a custom command-line download utility for a particular domain.
+These plugins will be checked before any of the built-in supported handlers, so that you have
+the option of overriding them if you wish.\
+To add a plug in, create a file in your `gown/data` directory named `plugins.csv`,
 or edit if it you already have it.\
 To add a custom download handler to this file, create a new row with the following format:\
 The first column should contain the URL root of the domain (e.g. `https://www.google.com/`'s root would be `google.com`).\
