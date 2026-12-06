@@ -97,7 +97,7 @@ func main() {
 	FATAL(err)
 	if *Sequential {
 		for i, filePath := range filenames {
-			fmt.Printf("(%s) ", util.FormatFraction(i+1, len(flag.Args())))
+			fmt.Printf("(%s) ", util.FormatFraction(i+1, flag.NArg()))
 			err = DownloadQueueItem(filePath)
 			ERROR(err)
 		}
