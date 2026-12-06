@@ -124,8 +124,8 @@ Options:
                               programme can correctly delegate URLs to those services.
                               Default: false.
 
--s, --sequential              Perform downloads sequentially (by default multiple URLs are
-                              downloaded concurrently).
+-c, --concurrent              Perform downloads concurrently. Overrides --sequential.
+-s, --sequential              Perform downloads sequentially (this is the default behaviour).
 
 -v, --verbose <integer>       Verbosity level. Higher = more info is printed to console.
                               0 is silent. Default: 1.
@@ -135,6 +135,10 @@ Options:
 
 -p, --port <integer>          The port to connect/listen to when in client or server mode.
                               Default: 8080
+
+-u, --using <string>          Use the download handler specified rather than delegating
+                              automatically based on URL. Accepted options are:
+                              "gallery", "video", "mediafire", "mega", "gdrive", "file", "custom".
 ```
 
 ## Supported websites
