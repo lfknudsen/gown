@@ -49,6 +49,11 @@ func main() {
 			DownloadFirstN(num)
 		} else if flag.NArg() == 2 && flag.Args()[1] == "list" {
 			ListPrompt()
+		} else if flag.NArg() == 2 && flag.Args()[1] == "retry" {
+			successful := Retry()
+			INFO(fmt.Sprintf("Re-added %d URLs to the queue.", successful))
+			DownloadQueue()
+			os.Exit(0)
 		} else if flag.NArg() == 2 && flag.Args()[1] == "count" {
 			count := Count()
 			if count == 1 {
