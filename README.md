@@ -21,7 +21,7 @@ The following dependencies are only required if you wish to download from the
 websites they support. You will need the executables/scripts to be on your PATH:
 
 Cloning Git repositories requires `git`.\
-Downloading from DeviantArt (and other gallery websites) requires `gallery-dl`.\
+Downloading from Reddit (and other gallery websites) requires `gallery-dl`.\
 Downloading from YouTube (and other video websites) requires `yt-dlp`.\
 Downloading from Mega requires `megatools`.\
 Downloading from Instagram requires `instaloader`\
@@ -141,7 +141,7 @@ Options:
 
 GitLab.com, GitHub.com, any website that ends in .git\
 Mediafire.com\
-DeviantArt, and anything else supported by `gallery-dl`\
+Reddit, and anything else supported by `gallery-dl`\
 YouTube, and anything else supported by `yt-dlp`\
 Mega.nz\
 Instagram.com (individual posts)\
