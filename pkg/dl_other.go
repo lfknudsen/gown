@@ -47,6 +47,7 @@ func DownloadUserSpecified(url string) error {
 			if len(records[i]) > 2 {
 				cmd.Args = append(cmd.Args, records[i][2:]...)
 			}
+			cmd.Args = append(cmd.Args, url)
 			return cmd.Run()
 		}
 	}
