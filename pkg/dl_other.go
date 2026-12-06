@@ -1,6 +1,7 @@
 package pkg
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -23,6 +24,7 @@ type CustomHandler struct {
 	Arguments     []string `toml:"arguments"`
 	UrlPrefix     string   `toml:"url_prefix"`
 	Dir           string   `toml:"dir"`
+	Extractor     string   `toml:"extractor"`
 }
 
 type Plugins struct {
@@ -37,6 +39,7 @@ func newPlugins() Plugins {
 				Exec:          "instaloader",
 				UrlPrefix:     "-",
 				Dir:           "instagram",
+				Extractor:     "instagram.com/p/([^/]+)",
 			},
 			"example2": {
 				Regex: []string{"example regex"},
@@ -107,6 +110,19 @@ func (pl *Plugins) download(url string) (matches bool, err error) {
 	_ = os.MkdirAll(dir, 0644)
 	cmd.Dir = dir
 	cmd.Args = append(cmd.Args, handler.Arguments...)
+	if handler.Extractor != "" {
+		rx, err := regexp.Compile(handler.Extractor)
+		if err != nil {
+			return true, err
+		}
+		match := rx.FindStringSubmatch(url)
+		if len(match) < 2 {
+			return true,
+				fmt.Errorf("The extractor regexp '%s' could not find a submatch when applied to '%s'.",
+					handler.Extractor, url)
+		}
+		url = match[1]
+	}
 	cmd.Args = append(cmd.Args, handler.UrlPrefix+url)
 	return true, cmd.Run()
 }

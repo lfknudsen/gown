@@ -165,6 +165,11 @@ If not, it will check if any of the regular expressions in `regex` match.\
 If it matches, it will execute the programme in `exec` with the arguments in `arguments`.\
 The final argument to the programme will be the URL. If `prefix` exists, this will be prepended
 to the URL.\
+`dir` is the name of the directory where the command will be executed; this will be a subdirectory
+of the Gown downloads folder.\
+`extractor` is a regular expression with a capturing group. Instead of passing the full URL to the
+executable, only whatever is matched by the (first) capturing group will be passed on. If the field
+is missing, the full URL will be passed on.\
 You can omit any unneccessary fields.
 
 ```
@@ -175,4 +180,5 @@ exec = "<executable>"
 arguments = [<list of arguments>]
 prefix = "<text to be prepended to the URL when executing the command>"
 dir = "<Name of the directory to execute the command in. Will be created if it doesn't exist.>"
+extractor = "<regex used to extract the part of the URL to use>"
 ```
