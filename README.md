@@ -82,6 +82,8 @@ queue retry
             Adds any previously-failed downloads to the queue,
             then downloads the files in the queue.
 
+gown queue dedup
+gown queue uniq
 queue dedup
 queue uniq
             Removes duplicate entries from the queue.
