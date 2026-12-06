@@ -1,7 +1,6 @@
 package pkg
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -26,7 +25,7 @@ var rxFolderName = regexp.MustCompile(`<span class="not-loading selectable-txt">
 func DownloadMega(url string) error {
 	matches := rxMegaURL.FindStringSubmatch(url)[1:]
 	if len(matches) < 1 || len(matches) > 2 {
-		return errors.New(fmt.Sprintf("weirdly formatted MEGA URL: %s", url))
+		return fmt.Errorf("weirdly formatted MEGA URL: %s", url)
 	}
 	idSection := len(matches) - 1
 	folders := strings.Split(matches[idSection], "/folder/")
