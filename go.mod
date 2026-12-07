@@ -3,6 +3,7 @@ module gown
 go 1.27.2
 
 require (
+	github.com/BurntSushi/toml v1.6.0
 	github.com/PuerkitoBio/goquery v1.13.0
 	github.com/deckarep/golang-set/v3 v3.0.0
 	github.com/go-git/go-git/v6 v6.0.0-beta.1
@@ -15,7 +16,6 @@ require (
 )
 
 require (
-	github.com/BurntSushi/toml v1.6.0
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/ProtonMail/go-crypto v1.5.2 // indirect
 	github.com/andybalholm/cascadia v1.3.4 // indirect

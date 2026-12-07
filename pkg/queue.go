@@ -4,6 +4,7 @@ import (
 	"crypto/md5"
 	"errors"
 	"fmt"
+	netUrl "net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -16,10 +17,31 @@ import (
 	"github.com/manifoldco/promptui"
 )
 
+func isUrl(potentialUrl string) bool {
+	if !strings.HasPrefix(potentialUrl, "http://") && 
+	!strings.HasPrefix(potentialUrl, "https://") {
+		potentialUrl = "https://" + potentialUrl
+	}
+    u, err := netUrl.Parse(potentialUrl)
+    return err == nil && u.Scheme != "" && u.Host != ""	
+}
 /* Queue adds the given new URL(s) to the queue. */
-func Queue(url ...string) ([]string, error) {
-	filenames := make([]string, 0, len(url))
-	for _, url := range url {
+func Queue(urls ...string) ([]string, error) {
+	// Sanity check all input URLs.
+	nonsaneUrls := make([]string, 0, len(urls))
+	for _, url := range urls {
+		if !isUrl(url) {
+			nonsaneUrls = append(nonsaneUrls, url)
+		}
+	}
+	if len(nonsaneUrls) == 1 {
+		return nil, fmt.Errorf("Not a URL: %s", nonsaneUrls[0])
+	} else if len(nonsaneUrls) > 1 {
+		fmtList := strings.Join(nonsaneUrls, ",\n\t")
+		return nil, fmt.Errorf("Not valid URLs:\n\t%s", fmtList)
+	}
+	filenames := make([]string, 0, len(urls))
+	for _, url := range urls {
 		filename := filepath.Join(QueueDir, compileFilename(url))
 		f, err := os.OpenFile(filename, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 		if err != nil {
